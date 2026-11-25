@@ -26,10 +26,28 @@ then generate/validate split language assets with landing-page-translations befo
 publishing a copy change. Preserve option IDs, operational commands and policy
 boundaries. The platform template supplies layout and interactions only.
 
+When creating or updating a landing page, preserve its default-enabled coding-agent
+entry point. Follow the landing builder's [required Try with Agents contract](../landing-page-builder/SKILL.md#coding-agent-entry-point-required)
+for hero/mobile placement, shared localization, workspace-aware setup and public-page
+eligibility. A custom presentation must render the shared button; portable config
+alone cannot add a control omitted by its renderer. Disable `landingPage.agentAccess`
+only when the user explicitly requests it.
+
 For authenticated persona workspace creation, switching, sharing, or agent setup, load the gateway skill topic `persona-workspaces` (canonical [`Persona Workspaces`](../persona-workspaces/SKILL.md)). Keep `personaWorkspaceId` separate from business/harness IDs. Each explicitly created owned workspace gets author-owned definition branches and private runtime bindings. Invitees join the existing workspace; joining creates no copy or branch, and it becomes their default only when none existed. Owner-only definition/member management, private Coach/profile/memory, owner-funded execution and workspace-scoped ROI are required. Keep the standard dashboard/sidebar composition.
 
 Follow the [workspace validation and packaging contract](../persona-workspaces/SKILL.md#validation) for real browser/API isolation checks, Docker shared-module inputs and explicit reporting of untested delivery/model paths.
 
+
+## Public persona links
+
+For user-facing handoff, use the `publicUrl` returned by `gabriel_create_page`,
+`gabriel_publish_twin`, `gabriel_update_page_profile` or the persona entry in
+`gabriel_list_resources`. Its canonical route is `/persona/<slug>`, for example
+`https://gabrieloperator.com/persona/victor`. Use the saved `pageSlug`, never a
+database id, in public links. A null `publicUrl` means the author must choose and
+save a human-readable `pageSlug` through `gabriel_update_page_profile`; do not
+invent a fallback URL. Page ids remain valid API lookup parameters. Report a
+persona as published only after its publish operation succeeds.
 
 ## AgentCard policy
 
@@ -1040,9 +1058,9 @@ failures must remain explicit blockers for live rendering verification.
 For slash-command authoring, read [command governance and estimated cost](references/command-governance.md). Report warnings and the selected review profile with cost comparisons before handing off the command.
 
 
-## Required playbook team protocol
+## Multi-agent playbook team protocol
 
-Every slash command and directly runnable saved Canvas playbook owns a human-reviewed schema-v1 `team`. Generate or validate it after defining steps with `gabriel_propose_playbook_team` / `gabriel_validate_playbook_team`, then return the authenticated review URL. Use `gabriel_update_playbook_team` with the current `expectedFingerprint` to save a draft. API/MCP clients cannot confirm, import or manufacture human approval. Activation and new launches fail with `TEAM_REVIEW_REQUIRED` or `TEAM_REVIEW_STALE` until the author/owner confirms.
+An ordinary slash command or saved Canvas workflow uses its existing steps, permissions and approval rules; do not generate a team merely to make it executable. Configure a schema-v1 `team` only when the author chooses multi-agent execution. Generate or validate that explicit team with `gabriel_propose_playbook_team` / `gabriel_validate_playbook_team`, then return the authenticated review URL. Use `gabriel_update_playbook_team` with the current `expectedFingerprint` to save a draft. API/MCP clients cannot confirm, import or manufacture human approval. Saving, enabling and viewing history do not require team confirmation. Only a new run with a configured team fails with `TEAM_REVIEW_REQUIRED` or `TEAM_REVIEW_STALE` until reviewed. Published persona users inherit an original author’s acceptance only for the exact matching executable/team/framework/registry fingerprint; private credentials, permissions and effect approvals remain actor-scoped. Previous runs retain their captured configuration and remain readable independently of current readiness. Team editing belongs in the author’s Advanced: multi-agent team tabs, never in execution history.
 
 Define contextual specialist sub-agents with explicit goals, start conditions, outputs, completion criteria, approved stage IDs, hierarchy, recipients and finite invocation/step/time limits. Coordinator, reviewer, scorer, independent judge, auditor and memory steward are always present. Assign one integration owner. Preserve ontology usage, feed revision references, declared record operations, optional recorded Signal triggers and authored outcome metric bindings; missing semantics or capabilities block affected work. Deterministic actions remain tools of the appropriate specialist.
 

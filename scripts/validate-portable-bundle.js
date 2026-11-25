@@ -21,7 +21,7 @@ const { validatePersonalizationAsset } = require('./validate-personalization.cjs
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { validateChatAppConfig } = require('./chat-app-model.cjs');
+const { studioWorkspaceViews, validateChatAppConfig } = require('./chat-app-model.cjs');
 
 const FORBIDDEN_DEFINITION_FIELDS = [
   'pageId',
@@ -102,13 +102,14 @@ function renderedStageListRefs(persona) {
   return refs;
 }
 
-function auditLocalIds({ value, kind, issues, pathLabel = '$', actionIds = new Set() }) {
+function auditLocalIds({ value, kind, issues, pathLabel = '$', actionIds = new Set(), studioViewPageIds = new Set() }) {
   if(pathLabel==='$') {
     const app=value?.publishedConfig?.chatApp||value?.chatApp;
     actionIds=new Set((Array.isArray(app?.actions)?app.actions:[]).filter(a=>a.kind==='command').map(a=>a.id));
+    studioViewPageIds = new Set(studioWorkspaceViews(app).map(view => view.pageId));
   }
   if (Array.isArray(value)) {
-    value.forEach((child, index) => auditLocalIds({ value: child, kind, issues, pathLabel: `${pathLabel}[${index}]`, actionIds }));
+    value.forEach((child, index) => auditLocalIds({ value: child, kind, issues, pathLabel: `${pathLabel}[${index}]`, actionIds, studioViewPageIds }));
     return;
   }
   if (!value || typeof value !== 'object') return;
@@ -119,13 +120,21 @@ function auditLocalIds({ value, kind, issues, pathLabel = '$', actionIds = new S
       && typeof child === 'string' && /^[a-z][a-z0-9-]{0,63}$/.test(child);
     const presetActionRef=key==='actionId'&&/(?:^|\.)chatApp\.dataPoints\[\d+\]\.signalPresets\[\d+\]$/.test(pathLabel)
       &&typeof child==='string'&&/^[a-z][a-z0-9-]{0,63}$/.test(child)&&actionIds.has(child);
-    if (FORBIDDEN_DEFINITION_FIELDS.includes(key) && !appPageRef && !presetActionRef) {
+    // A process map step names the declared playbook it runs, the same authored reference a Signal preset uses.
+    const processStepActionRef=key==='actionId'&&/(?:^|\.)chatApp\.processMaps\.[^.[\]]+\.variants\[\d+\]\.steps\[\d+\]$/.test(pathLabel)
+      &&typeof child==='string'&&/^[a-z][a-z0-9-]{0,63}$/.test(child)&&actionIds.has(child);
+    const studioPageRef = key === 'pageId'
+      && /^\$\.(?:publishedConfig\.)?chatApp\.studio\.apps\[\d+\]$/.test(pathLabel)
+      && value.template === 'workspace-view'
+      && typeof child === 'string' && /^[a-z][a-z0-9-]{0,47}$/.test(child)
+      && studioViewPageIds.has(child);
+    if (FORBIDDEN_DEFINITION_FIELDS.includes(key) && !appPageRef && !presetActionRef && !processStepActionRef && !studioPageRef) {
       issues.push(`${kind}: ${pathLabel}.${key} is environment-local and cannot be in a portable definition.`);
     }
     if (key === 'id' && /(?:^|\.)outputIntegration\.dataLists\[\d+\]$/.test(pathLabel)) {
       issues.push(`${kind}: ${pathLabel}.${key} requires a verified portable list reference.`);
     }
-    auditLocalIds({ value: child, kind, issues, pathLabel: `${pathLabel}.${key}`, actionIds });
+    auditLocalIds({ value: child, kind, issues, pathLabel: `${pathLabel}.${key}`, actionIds, studioViewPageIds });
   }
 }
 
