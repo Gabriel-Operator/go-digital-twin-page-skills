@@ -1071,3 +1071,7 @@ For a family activity or school-workshop flagship, read [the community activity 
 For a Persona that publishes learning courses and awards adult-verified badges, read [the learning course contract](../chat-app-builder/references/learning-courses.md). A course workflow names its Canvas tasks in `chatApp.learning.course.tasks` (brief, script, quiz, optional film, narration and frames, and the approve and publish gates) and the platform reads them from there; no task, command or tab name is built in.
 
 For pages a Persona serves under its own address (`/persona/<slug>/…`), declared in `chatApp.routes` and composed from registered components, read [the persona routes contract](../chat-app-builder/references/persona-routes.md).
+
+## Reusable skills and runnable playbooks
+
+Follow [the shared Skills library contract](../persona-team-manager/references/skills-library.md). Import packages into the library, then attach exact revisions to a coordinator, playbook or step. Create a runnable playbook explicitly. Purpose tags overlap; classification does not grant capabilities or approvals. New structured native playbooks use complete modular Steps; existing execution profiles retain their own contracts. Use the same authenticated preview/commit operations across Studio, Coach, API and MCP.

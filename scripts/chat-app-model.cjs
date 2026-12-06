@@ -209,7 +209,7 @@ exports.CHAT_APP_ROUTE_COMPONENT_TYPES = ["heading", "text", "image", "link-butt
 /** Menu icons the mobile app knows. */
 exports.CHAT_APP_MOBILE_ICONS = ["home", "qr-code", "camera", "book", "badge", "chat", "info", "user", "settings"];
 /** The first path segment `report` belongs to the persona's report page. */
-exports.CHAT_APP_ROUTE_RESERVED_SEGMENTS = ["report"];
+exports.CHAT_APP_ROUTE_RESERVED_SEGMENTS = ["report", "team"];
 /**
  * Default wording of the components that carry words of their own. A route overrides any key through
  * `props.copy`; `chatApp.localization` then translates the result. `{name}` marks a value filled in at runtime.

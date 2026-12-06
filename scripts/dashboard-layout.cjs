@@ -3,8 +3,9 @@ function validatePersonaDashboardLayout(app) {
   const issues = [];
   if (!app?.enabled || app.schemaVersion !== 3) issues.push('Use an enabled schema-version-3 Persona Chat App.');
   const modules = (app?.navigation?.modules || []).filter(module => module.enabled !== false);
-  const expected = ['page:dashboard', 'chat-sessions', 'page:signals', 'page:data-feed', 'assets'];
-  if (JSON.stringify(modules.map(module => module.id)) !== JSON.stringify(expected)) issues.push('Keep primary navigation to Home, chat history/playbooks, Signals, Data Feed and Media in that order.');
+  const expected = ['page:dashboard', 'chat-sessions', 'page:signals', 'page:data-feed'];
+  if (modules.some(module => module.id === 'assets')) expected.push('assets');
+  if (JSON.stringify(modules.map(module => module.id)) !== JSON.stringify(expected)) issues.push('Keep primary navigation to Home, Chat Sessions, Signals and Data Feed in that order. Add Media at the end when needed.');
   if (app?.navigation?.defaultModule !== 'page:dashboard') issues.push('Home must be the default app destination.');
   const page = app?.pages?.find(page => page.id === 'dashboard');
   if (page?.template !== 'workspace' || !page?.defaultTab || page.defaultTab === 'coach') issues.push('Home requires a non-coach default workspace tab.');
