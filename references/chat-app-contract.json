@@ -602,7 +602,7 @@
     "environmentFeatureGates": false,
     "settings": {
       "coach.groupCalls": "boolean; requires Coach enabled and voice not disabled",
-      "studio.agentAppearance": "optional {template: balloons | gems | flowers, singular, plural, characters?: [{id, name, image, seeds?: string[]}]}: shared Studio/sidebar/landing identity; defaults to balloons; use command:<commandId> assignments",
+      "studio.agentAppearance": "optional {template: balloons | gems | flowers | cogs | threads | birds | produce | homes | cameras | lanterns, singular, plural, characters?: [{id, name, image, seeds?: string[]}]}: shared Studio/sidebar/landing identity; defaults to balloons; use command:<commandId> assignments",
     "studio.knowledge": "boolean; requires Studio module not disabled",
       "studio.obsidianSync": "boolean; requires team knowledge and owner-approved account/vault binding",
       "studio.interactiveWork": "boolean; disabled by default; enables the Interactive 3D environment view on the Studio Work tab",
