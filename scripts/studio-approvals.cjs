@@ -3,6 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.APPROVAL_CHANNEL_LABELS = exports.APPROVAL_MESSAGING_CHANNELS = exports.MANUAL_APPROVAL_DELIVERY = void 0;
 exports.resolveApprovalDelivery = resolveApprovalDelivery;
 exports.validateApprovalDelivery = validateApprovalDelivery;
+exports.isApprovalAutomationSettings = isApprovalAutomationSettings;
 exports.validateApprovalGovernance = validateApprovalGovernance;
 exports.resolveApprovalRule = resolveApprovalRule;
 exports.MANUAL_APPROVAL_DELIVERY = { mode: 'manual', channels: [], reviewers: [], policy: 'any' };
@@ -62,6 +63,17 @@ function validateApprovalDelivery(value) {
 }
 exports.APPROVAL_MESSAGING_CHANNELS = ['whatsapp', 'telegram', 'slack', 'discord'];
 exports.APPROVAL_CHANNEL_LABELS = { whatsapp: 'WhatsApp', telegram: 'Telegram', slack: 'Slack', discord: 'Discord', email: 'Email', phone: 'Phone' };
+/** The same limits the automation settings editor enforces. */
+function isApprovalAutomationSettings(value) {
+    if (!value || typeof value !== 'object' || Array.isArray(value))
+        return false;
+    const v = value;
+    return Object.keys(v).every(key => ['allowed', 'minDecisions', 'minProbability', 'auditEvery'].includes(key))
+        && typeof v.allowed === 'boolean'
+        && Number.isInteger(v.minDecisions) && v.minDecisions >= 5 && v.minDecisions <= 1000
+        && typeof v.minProbability === 'number' && v.minProbability >= 0.8 && v.minProbability <= 0.99
+        && Number.isInteger(v.auditEvery) && v.auditEvery >= 2 && v.auditEvery <= 100;
+}
 const approvalKey = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,159}$/;
 function validateApprovalGovernance(value) {
     const settings = value;
@@ -72,7 +84,7 @@ function validateApprovalGovernance(value) {
     for (const rule of settings.rules) {
         if (!rule || typeof rule !== 'object' || Object.keys(rule).some(key => ![
             'id', 'label', 'playbookId', 'stageId', 'operation', 'minimum', 'reviewerRoles', 'votes', 'quorum',
-            'excludeRequester', 'emailReviewers', 'emailOutcome', 'reviewerChannels', 'dueMinutes',
+            'excludeRequester', 'emailReviewers', 'emailOutcome', 'reviewerChannels', 'dueMinutes', 'automation',
         ].includes(key)) || typeof rule.id !== 'string' || !approvalKey.test(rule.id) || ids.has(rule.id)
             || typeof rule.label !== 'string' || !rule.label.trim() || rule.label.length > 160)
             throw new Error('Each approval rule needs a unique ID and a name.');
@@ -105,6 +117,8 @@ function validateApprovalGovernance(value) {
         }
         if (rule.dueMinutes !== undefined && (!Number.isInteger(rule.dueMinutes) || rule.dueMinutes < 1 || rule.dueMinutes > 43200))
             throw new Error('Use a review deadline between one minute and 30 days.');
+        if (rule.automation !== undefined && !isApprovalAutomationSettings(rule.automation))
+            throw new Error('Use automatic approval settings between 5 and 1000 decisions, 80% to 99% sure, and an audit every 2nd to 100th approval.');
     }
     return JSON.parse(JSON.stringify(settings));
 }

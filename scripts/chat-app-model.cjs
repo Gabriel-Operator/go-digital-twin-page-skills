@@ -1390,7 +1390,7 @@ function validateChatAppConfig(chatApp) {
         if (!isRecord(chatApp.studio))
             issues.push({ path: 'chatApp.studio', message: 'Studio settings must be an object.' });
         else {
-            rejectUnknownKeys(issues, chatApp.studio, ['agentAppearance', 'knowledge', 'obsidianSync', 'allowSignedInUsers', 'playbookRuntime', 'interactiveWork', 'interactiveTheme', 'interactiveTemplate', 'approvalDelivery', 'approvalGovernance', 'phoneConnectionRefs', 'apps', 'connectorApps', 'featuredApps', 'teamCalls', 'starterTeamCatalog', 'starterTeams'], 'chatApp.studio');
+            rejectUnknownKeys(issues, chatApp.studio, ['agentAppearance', 'knowledge', 'obsidianSync', 'allowSignedInUsers', 'playbookRuntime', 'interactiveWork', 'interactiveTheme', 'interactiveTemplate', 'approvalDelivery', 'approvalGovernance', 'approvalAutomation', 'phoneConnectionRefs', 'apps', 'connectorApps', 'featuredApps', 'teamCalls', 'starterTeamCatalog', 'starterTeams'], 'chatApp.studio');
             if (chatApp.studio.starterTeamCatalog !== undefined && (typeof chatApp.studio.starterTeamCatalog !== 'string' || !/^[a-z][a-z0-9-]{0,79}$/.test(chatApp.studio.starterTeamCatalog)))
                 issues.push({ path: 'chatApp.studio.starterTeamCatalog', message: 'Choose a valid published starter catalog.' });
             if (chatApp.studio.starterTeams !== undefined) {
@@ -1455,6 +1455,8 @@ function validateChatAppConfig(chatApp) {
                     issues.push({ path: 'chatApp.studio.approvalGovernance', message: error.message });
                 }
             }
+            if (chatApp.studio.approvalAutomation !== undefined && !(0, studio_approvals_cjs_1.isApprovalAutomationSettings)(chatApp.studio.approvalAutomation))
+                issues.push({ path: 'chatApp.studio.approvalAutomation', message: 'Use automatic approval settings between 5 and 1000 decisions, 80% to 99% sure, and an audit every 2nd to 100th approval.' });
             if (chatApp.studio.phoneConnectionRefs !== undefined && (!Array.isArray(chatApp.studio.phoneConnectionRefs) || chatApp.studio.phoneConnectionRefs.length > 20 || chatApp.studio.phoneConnectionRefs.some((ref) => typeof ref !== 'string' || !ref || ref.length > 160)))
                 issues.push({ path: 'chatApp.studio.phoneConnectionRefs', message: 'Choose up to twenty stable phone connection references.' });
             for (const key of ['knowledge', 'obsidianSync', 'allowSignedInUsers', 'interactiveWork'])
