@@ -1195,15 +1195,24 @@ function validateStaleCandidates({ repoRoot, previous, manifest, registry }) {
       issues.push(`${relPath}: is still owned by the current graph or portable registry.`);
       continue;
     }
-    if (gitEntryMode({ repoRoot, source: 'tree', relPath }) !== '160000') {
+    const treeMode = gitEntryMode({ repoRoot, source: 'tree', relPath });
+    const indexMode = gitEntryMode({ repoRoot, source: 'index', relPath });
+    const matches = moduleEntries.filter((entry) => entry.path === relPath);
+    // Older exports sometimes removed the link before regenerating the manifest.
+    // Retire that manifest-only node only if all Git metadata is already absent.
+    // A partial removal or an ordinary tracked directory must still fail closed.
+    if (treeMode === null && indexMode === null && matches.length === 0) {
+      candidates.push({ node, relPath, metadataOnly: true });
+      continue;
+    }
+    if (treeMode !== '160000') {
       issues.push(`${relPath}: current Git tree entry is not a submodule gitlink (mode 160000).`);
       continue;
     }
-    if (gitEntryMode({ repoRoot, source: 'index', relPath }) !== '160000') {
+    if (indexMode !== '160000') {
       issues.push(`${relPath}: current Git index entry is not a submodule gitlink (mode 160000).`);
       continue;
     }
-    const matches = moduleEntries.filter((entry) => entry.path === relPath);
     if (matches.length !== 1) {
       issues.push(`${relPath}: expected exactly one .gitmodules entry found by path, found ${matches.length}.`);
       continue;
@@ -1301,6 +1310,7 @@ function runPrune({ repoRoot, registry, previous, manifest }) {
   const readme = buildReadme({ registry, manifest });
   try {
     for (const candidate of candidates) {
+      if (candidate.metadataOnly) continue;
       gitOrThrow({ args: ['update-index', '--force-remove', '--', candidate.relPath], cwd: repoRoot });
       gitOrThrow({ args: ['config', '-f', '.gitmodules', '--remove-section', candidate.section], cwd: repoRoot });
     }
